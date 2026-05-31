@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Zelta Training Academy"
+version = "1.0.0"
+id = "artifacts/zelta"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24566
+
+[services.development]
+run = "pnpm --filter @workspace/zelta run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zelta", "run", "build" ]
+publicDir = "artifacts/zelta/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24566"
+BASE_PATH = "/"

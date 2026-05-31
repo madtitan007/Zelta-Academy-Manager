@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Zelta Training Academy Management Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: dashboard
+  - name: members
+  - name: classes
+  - name: transactions
+  - name: coaches
+  - name: workouts
+  - name: nutrition
+  - name: analytics
+  - name: settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +31,939 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── DASHBOARD ──────────────────────────────────────────────
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Live KPI stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/revenue-chart:
+    get:
+      operationId: getRevenueChart
+      tags: [dashboard]
+      summary: Monthly revenue trend (last 7 months)
+      responses:
+        "200":
+          description: Revenue chart data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartData"
+
+  /dashboard/attendance-chart:
+    get:
+      operationId: getAttendanceChart
+      tags: [dashboard]
+      summary: Daily attendance trend (last 7 months)
+      responses:
+        "200":
+          description: Attendance chart data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartData"
+
+  /dashboard/membership-distribution:
+    get:
+      operationId: getMembershipDistribution
+      tags: [dashboard]
+      summary: Member count by plan type
+      responses:
+        "200":
+          description: Distribution
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistributionItem"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent member check-ins and signups
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # ── MEMBERS ────────────────────────────────────────────────
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List all members
+      parameters:
+        - name: plan
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Members list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+    post:
+      operationId: createMember
+      tags: [members]
+      summary: Create a new member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      summary: Get member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateMember
+      tags: [members]
+      summary: Update member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+    delete:
+      operationId: deleteMember
+      tags: [members]
+      summary: Delete member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── CLASSES / SCHEDULE ─────────────────────────────────────
+  /classes:
+    get:
+      operationId: listClasses
+      tags: [classes]
+      summary: List all classes
+      parameters:
+        - name: day
+          in: query
+          schema:
+            type: string
+        - name: coach
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Classes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Class"
+    post:
+      operationId: createClass
+      tags: [classes]
+      summary: Create a new class
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  /classes/{id}:
+    get:
+      operationId: getClass
+      tags: [classes]
+      summary: Get class by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    patch:
+      operationId: updateClass
+      tags: [classes]
+      summary: Update class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+    delete:
+      operationId: deleteClass
+      tags: [classes]
+      summary: Delete class
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /classes/{id}/book:
+    post:
+      operationId: bookClass
+      tags: [classes]
+      summary: Increment booking count
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated class
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Class"
+
+  # ── TRANSACTIONS / PAYMENTS ────────────────────────────────
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List all transactions
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Record a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/summary:
+    get:
+      operationId: getTransactionSummary
+      tags: [transactions]
+      summary: Revenue and outstanding invoices summary
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionSummary"
+
+  # ── COACHES ────────────────────────────────────────────────
+  /coaches:
+    get:
+      operationId: listCoaches
+      tags: [coaches]
+      summary: List all coaches
+      responses:
+        "200":
+          description: Coaches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coach"
+    post:
+      operationId: createCoach
+      tags: [coaches]
+      summary: Add a coach
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coach"
+
+  /coaches/{id}:
+    patch:
+      operationId: updateCoach
+      tags: [coaches]
+      summary: Update coach
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coach"
+    delete:
+      operationId: deleteCoach
+      tags: [coaches]
+      summary: Delete coach
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── WORKOUTS ───────────────────────────────────────────────
+  /workouts:
+    get:
+      operationId: listWorkouts
+      tags: [workouts]
+      summary: List workout exercises
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Workouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workout"
+    post:
+      operationId: createWorkout
+      tags: [workouts]
+      summary: Add exercise to library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+
+  /workouts/{id}:
+    delete:
+      operationId: deleteWorkout
+      tags: [workouts]
+      summary: Remove workout
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── NUTRITION ──────────────────────────────────────────────
+  /nutrition:
+    get:
+      operationId: listNutritionEntries
+      tags: [nutrition]
+      summary: List nutrition/meal entries
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NutritionEntry"
+    post:
+      operationId: createNutritionEntry
+      tags: [nutrition]
+      summary: Log a meal/nutrition entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NutritionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NutritionEntry"
+
+  /nutrition/daily-totals:
+    get:
+      operationId: getDailyNutritionTotals
+      tags: [nutrition]
+      summary: Aggregated macro totals for a given date
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NutritionTotals"
+
+  # ── ANALYTICS ──────────────────────────────────────────────
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: MRR, churn rate, LTV, CAC
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/top-classes:
+    get:
+      operationId: getTopClasses
+      tags: [analytics]
+      summary: Top performing classes by attendance
+      responses:
+        "200":
+          description: Top classes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassPerformance"
+
+  /analytics/acquisition-sources:
+    get:
+      operationId: getAcquisitionSources
+      tags: [analytics]
+      summary: Member acquisition by source
+      responses:
+        "200":
+          description: Acquisition sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AcquisitionSource"
+
+  # ── SETTINGS ───────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get studio settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update studio settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioSettings"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── DASHBOARD ──────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalMembers, activeToday, monthlyRevenue, classesThisWeek, newSignups, retentionRate]
+      properties:
+        totalMembers:    { type: integer }
+        activeToday:     { type: integer }
+        monthlyRevenue:  { type: number }
+        classesThisWeek: { type: integer }
+        newSignups:      { type: integer }
+        retentionRate:   { type: number }
+
+    ChartData:
+      type: object
+      required: [labels, values]
+      properties:
+        labels: { type: array, items: { type: string } }
+        values: { type: array, items: { type: number } }
+
+    DistributionItem:
+      type: object
+      required: [plan, count]
+      properties:
+        plan:  { type: string }
+        count: { type: integer }
+
+    ActivityItem:
+      type: object
+      required: [id, type, memberName, description, timestamp]
+      properties:
+        id:          { type: integer }
+        type:        { type: string }
+        memberName:  { type: string }
+        description: { type: string }
+        timestamp:   { type: string }
+
+    # ── MEMBER ─────────────────────────────────────────────
+    Member:
+      type: object
+      required: [id, name, email, plan, status, joinedDate, sessions]
+      properties:
+        id:          { type: integer }
+        name:        { type: string }
+        email:       { type: string }
+        phone:       { type: ["string", "null"] }
+        plan:        { type: string }
+        status:      { type: string }
+        joinedDate:  { type: string }
+        lastVisit:   { type: ["string", "null"] }
+        sessions:    { type: integer }
+        notes:       { type: ["string", "null"] }
+        createdAt:   { type: string }
+
+    MemberInput:
+      type: object
+      required: [name, email, plan, status]
+      properties:
+        name:       { type: string }
+        email:      { type: string }
+        phone:      { type: string }
+        plan:       { type: string }
+        status:     { type: string }
+        joinedDate: { type: string }
+        notes:      { type: string }
+
+    MemberUpdate:
+      type: object
+      properties:
+        name:      { type: string }
+        email:     { type: string }
+        phone:     { type: string }
+        plan:      { type: string }
+        status:    { type: string }
+        lastVisit: { type: string }
+        sessions:  { type: integer }
+        notes:     { type: string }
+
+    # ── CLASS ──────────────────────────────────────────────
+    Class:
+      type: object
+      required: [id, name, coach, day, time, duration, capacity, booked]
+      properties:
+        id:       { type: integer }
+        name:     { type: string }
+        coach:    { type: string }
+        day:      { type: string }
+        time:     { type: string }
+        duration: { type: integer }
+        capacity: { type: integer }
+        booked:   { type: integer }
+        createdAt: { type: string }
+
+    ClassInput:
+      type: object
+      required: [name, coach, day, time, duration, capacity]
+      properties:
+        name:     { type: string }
+        coach:    { type: string }
+        day:      { type: string }
+        time:     { type: string }
+        duration: { type: integer }
+        capacity: { type: integer }
+
+    ClassUpdate:
+      type: object
+      properties:
+        name:     { type: string }
+        coach:    { type: string }
+        day:      { type: string }
+        time:     { type: string }
+        duration: { type: integer }
+        capacity: { type: integer }
+        booked:   { type: integer }
+
+    # ── TRANSACTION ────────────────────────────────────────
+    Transaction:
+      type: object
+      required: [id, amount, description, date, status, type]
+      properties:
+        id:          { type: integer }
+        memberId:    { type: ["integer", "null"] }
+        memberName:  { type: ["string", "null"] }
+        amount:      { type: number }
+        description: { type: string }
+        date:        { type: string }
+        status:      { type: string }
+        type:        { type: string }
+        createdAt:   { type: string }
+
+    TransactionInput:
+      type: object
+      required: [amount, description, type]
+      properties:
+        memberId:    { type: integer }
+        amount:      { type: number }
+        description: { type: string }
+        date:        { type: string }
+        status:      { type: string }
+        type:        { type: string }
+
+    TransactionSummary:
+      type: object
+      required: [totalRevenue, outstandingInvoices, paidCount, pendingCount]
+      properties:
+        totalRevenue:       { type: number }
+        outstandingInvoices: { type: number }
+        paidCount:          { type: integer }
+        pendingCount:       { type: integer }
+
+    # ── COACH ──────────────────────────────────────────────
+    Coach:
+      type: object
+      required: [id, name, specializations, rating, clients, sessions]
+      properties:
+        id:              { type: integer }
+        name:            { type: string }
+        email:           { type: ["string", "null"] }
+        phone:           { type: ["string", "null"] }
+        bio:             { type: ["string", "null"] }
+        specializations: { type: array, items: { type: string } }
+        rating:          { type: number }
+        clients:         { type: integer }
+        sessions:        { type: integer }
+        createdAt:       { type: string }
+
+    CoachInput:
+      type: object
+      required: [name, specializations]
+      properties:
+        name:            { type: string }
+        email:           { type: string }
+        phone:           { type: string }
+        bio:             { type: string }
+        specializations: { type: array, items: { type: string } }
+        rating:          { type: number }
+        clients:         { type: integer }
+        sessions:        { type: integer }
+
+    CoachUpdate:
+      type: object
+      properties:
+        name:            { type: string }
+        email:           { type: string }
+        phone:           { type: string }
+        bio:             { type: string }
+        specializations: { type: array, items: { type: string } }
+        rating:          { type: number }
+        clients:         { type: integer }
+        sessions:        { type: integer }
+
+    # ── WORKOUT ────────────────────────────────────────────
+    Workout:
+      type: object
+      required: [id, name, category, difficulty, duration]
+      properties:
+        id:          { type: integer }
+        name:        { type: string }
+        category:    { type: string }
+        difficulty:  { type: string }
+        duration:    { type: integer }
+        description: { type: ["string", "null"] }
+        muscleGroup: { type: ["string", "null"] }
+        equipment:   { type: ["string", "null"] }
+        createdAt:   { type: string }
+
+    WorkoutInput:
+      type: object
+      required: [name, category, difficulty, duration]
+      properties:
+        name:        { type: string }
+        category:    { type: string }
+        difficulty:  { type: string }
+        duration:    { type: integer }
+        description: { type: string }
+        muscleGroup: { type: string }
+        equipment:   { type: string }
+
+    # ── NUTRITION ──────────────────────────────────────────
+    NutritionEntry:
+      type: object
+      required: [id, meal, calories, protein, carbs, fats, date]
+      properties:
+        id:       { type: integer }
+        memberId: { type: ["integer", "null"] }
+        meal:     { type: string }
+        calories: { type: integer }
+        protein:  { type: number }
+        carbs:    { type: number }
+        fats:     { type: number }
+        date:     { type: string }
+        createdAt: { type: string }
+
+    NutritionInput:
+      type: object
+      required: [meal, calories, protein, carbs, fats]
+      properties:
+        memberId: { type: integer }
+        meal:     { type: string }
+        calories: { type: integer }
+        protein:  { type: number }
+        carbs:    { type: number }
+        fats:     { type: number }
+        date:     { type: string }
+
+    NutritionTotals:
+      type: object
+      required: [calories, protein, carbs, fats, date]
+      properties:
+        calories: { type: integer }
+        protein:  { type: number }
+        carbs:    { type: number }
+        fats:     { type: number }
+        date:     { type: string }
+
+    # ── ANALYTICS ──────────────────────────────────────────
+    AnalyticsSummary:
+      type: object
+      required: [mrr, churnRate, ltv, cac]
+      properties:
+        mrr:       { type: number }
+        churnRate: { type: number }
+        ltv:       { type: number }
+        cac:       { type: number }
+
+    ClassPerformance:
+      type: object
+      required: [name, attendanceRate, totalBookings]
+      properties:
+        name:           { type: string }
+        attendanceRate: { type: number }
+        totalBookings:  { type: integer }
+
+    AcquisitionSource:
+      type: object
+      required: [source, count, percentage]
+      properties:
+        source:     { type: string }
+        count:      { type: integer }
+        percentage: { type: number }
+
+    # ── SETTINGS ───────────────────────────────────────────
+    StudioSettings:
+      type: object
+      required: [id, studioName, address, phone, email]
+      properties:
+        id:                  { type: integer }
+        studioName:          { type: string }
+        address:             { type: string }
+        phone:               { type: string }
+        email:               { type: string }
+        website:             { type: ["string", "null"] }
+        timezone:            { type: string }
+        currency:            { type: string }
+        notifyNewSignups:    { type: boolean }
+        notifyPayments:      { type: boolean }
+        notifyClassCapacity: { type: boolean }
+        updatedAt:           { type: string }
+
+    SettingsUpdate:
+      type: object
+      properties:
+        studioName:          { type: string }
+        address:             { type: string }
+        phone:               { type: string }
+        email:               { type: string }
+        website:             { type: string }
+        timezone:            { type: string }
+        currency:            { type: string }
+        notifyNewSignups:    { type: boolean }
+        notifyPayments:      { type: boolean }
+        notifyClassCapacity: { type: boolean }
